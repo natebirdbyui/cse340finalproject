@@ -14,10 +14,10 @@ const router = Router();
 //router.get [pages]
 router.get('/', homePage);
 router.get('/menu', menuPage);
-router.get('/booking', bookingPage);
+router.get('/booking', bookingPage);// line 17 same as line 32
 router.get('/contact_us', contactPage);
 router.get('/about_us', aboutPage);
-router.get('/cart', cartPage);
+router.get('/cart', cartPage); // line 20 same as line 30
 router.get('/login', loginPage);
 router.get('/register', registerPage);
 router.get('/users', userPage)
@@ -27,9 +27,9 @@ router.get('/api/cart', getCartJson);
 router.post('/cart/add', addToCart);
 router.post('/cart/update', updateCartItem);
 router.post('/cart/remove', removeCartItem);
-router.get('/cart', renderCartPage);
+//router.get('/cart', renderCartPage);
 
-router.get('/booking', renderBookingPage);
+//router.get('/booking', renderBookingPage);
 router.post('/booking', submitBooking);
 
 //Add CSS styles to certain pages if needed
