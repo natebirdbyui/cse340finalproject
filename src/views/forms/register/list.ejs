@@ -1,0 +1,33 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/header') %>
+
+<main class="users-list-page">
+    <h1><%= title %></h1>
+
+    <% if (!users || users.length === 0) { %>
+        <p>No users found.</p>
+    <% } else { %>
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach((u) => { %>
+                    <tr>
+                        <td><%= u.user_id %></td>
+                        <td><%= u.full_name %></td>
+                        <td><%= u.email %></td>
+                        <td><%= u.role %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+</main>
+
+<%- include('../../partials/footer') %>

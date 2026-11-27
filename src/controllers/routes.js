@@ -12,7 +12,8 @@ import {
     loginUser,
     renderRegisterPage,
     registerUser,
-    logoutUser
+    logoutUser,
+    getAllUsers
 } from './authController.js';
 import {
     addToCart,
@@ -25,6 +26,7 @@ import {
     renderBookingPage,
     submitBooking
 } from './orderController.js';
+import { requireLogin, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -37,8 +39,11 @@ router.get('/login', renderLoginPage);
 router.post('/login', loginUser);
 router.post('/logout', logoutUser);
 router.get('/register', renderRegisterPage);
-router.get('/users', userPage);
 router.post('/register', registerUser);
+
+// Protected account & staff/admin directory routes
+router.get('/users', requireLogin, userPage);
+router.get('/register/list', requireRole('admin', 'staff'), getAllUsers);
 
 // Cart & Booking routes (session + PostgreSQL backed)
 router.get('/api/cart', getCartJson);

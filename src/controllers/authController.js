@@ -7,7 +7,7 @@ const PASSWORD_REGEX = /^(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
 
 export const renderLoginPage = (req, res) => {
     if (req.session?.user) {
-        return res.redirect('/users');
+        return res.redirect('/');
     }
 
     return res.render(LOGIN_VIEW, {
@@ -74,7 +74,7 @@ export const loginUser = async (req, res, next) => {
                 req.flash('success', `Welcome back, ${user.full_name}!`);
             }
 
-            return res.redirect('/users');
+            return res.redirect('/');
         });
     } catch (err) {
         next(err);
@@ -83,7 +83,7 @@ export const loginUser = async (req, res, next) => {
 
 export const renderRegisterPage = (req, res) => {
     if (req.session?.user) {
-        return res.redirect('/users');
+        return res.redirect('/');
     }
 
     return res.render(REGISTER_VIEW, {
@@ -185,7 +185,7 @@ export const registerUser = async (req, res, next) => {
                 req.flash('success', `Account created! Welcome, ${createdUser.full_name}!`);
             }
 
-            return res.redirect('/users');
+            return res.redirect('/');
         });
     } catch (err) {
         next(err);
@@ -198,4 +198,21 @@ export const logoutUser = (req, res, next) => {
         res.clearCookie('connect.sid');
         return res.redirect('/login');
     });
+};
+
+export const getAllUsers = async (req, res, next) => {
+    try {
+        const { rows: users } = await db.query(
+            `SELECT user_id, full_name, email, role, created_at
+             FROM cse340finalproject."user"
+             ORDER BY user_id ASC`
+        );
+
+        return res.render('forms/register/list', {
+            title: 'All Users',
+            users
+        });
+    } catch (err) {
+        next(err);
+    }
 };

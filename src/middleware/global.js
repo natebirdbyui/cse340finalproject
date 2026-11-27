@@ -1,18 +1,21 @@
 /**
- * Helper function to get the current greeting based on the time of day.
+ * Helper function to get the current greeting based on the time of day,
+ * optionally personalized with the logged-in user's name.
  */
-const getCurrentGreeting = () => {
+const getCurrentGreeting = (userName = '') => {
     const currentHour = new Date().getHours();
+    const cleanName = String(userName || '').trim();
+    const suffix = cleanName ? `, ${cleanName}!` : '!';
 
     if (currentHour < 12) {
-        return 'Good Morning!';
+        return `Good Morning${suffix}`;
     }
 
     if (currentHour < 18) {
-        return 'Good Afternoon!';
+        return `Good Afternoon${suffix}`;
     }
 
-    return 'Good Evening!';
+    return `Good Evening${suffix}`;
 };
 
 /**
@@ -71,8 +74,14 @@ const addLocalVariables = (req, res, next) => {
     // Make req.query available to all templates
     res.locals.queryParams = { ...req.query };
 
-    // Set greeting based on time of day
-    res.locals.greeting = `<p>${getCurrentGreeting()}</p>`;
+    // Convenience variables for UI and auth state based on session state
+    const activeUser = req.session?.user || null;
+    res.locals.currentUser = activeUser;
+    res.locals.isLoggedIn = Boolean(activeUser || req.session?.isLoggedIn);
+
+    // Set greeting based on time of day and logged-in user's name
+    const displayName = activeUser?.full_name || activeUser?.name || '';
+    res.locals.greeting = `<p>${getCurrentGreeting(displayName)}</p>`;
 
     // Randomly assign a theme class to the body
     const themes = ['blue-theme', 'green-theme', 'red-theme'];
@@ -80,10 +89,6 @@ const addLocalVariables = (req, res, next) => {
     res.locals.bodyClass = randomTheme;
 
     setHeadAssetsFunctionality(res);
-
-    // Convenience variables for UI and auth state based on session state
-    res.locals.currentUser = req.session?.user || null;
-    res.locals.isLoggedIn = Boolean(req.session?.user || req.session?.isLoggedIn);
 
     // Continue to the next middleware or route handler
     next();

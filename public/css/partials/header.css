@@ -27,6 +27,11 @@ header a {
     color: white;
 }
 
+header a:hover {
+    text-decoration: underline;
+    color: yellow;
+}
+
 .logo {
     justify-self: start;
     grid-column: 1 / 2;

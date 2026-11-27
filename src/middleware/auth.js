@@ -4,43 +4,48 @@
  * Sets res.locals.isLoggedIn = true for authenticated requests.
  */
 const requireLogin = (req, res, next) => {
-    // Check if user is logged in via session; we can beef this up later with roles and permissions
     if (req.session && req.session.user) {
-        // User is authenticated - set UI state and continue
         res.locals.isLoggedIn = true;
-        next();
-    } else {
-        // User is not authenticated - redirect to login
-        res.redirect('/login');
+        return next();
     }
+
+    if (typeof req.flash === 'function') {
+        req.flash('error', 'Please log in to view that page.');
+    }
+    return res.redirect('/login');
 };
 
 /**
- * Middleware factory to require specific role for route access
- * Returns middleware that checks if user has the required role
- * 
- * @param {string} roleName - The role name required (e.g., 'admin', 'user')
+ * Middleware factory to require one or more roles for route access.
+ *
+ * @param {...string} allowedRoles - Role names allowed (e.g., 'admin', 'staff', 'user')
  * @returns {Function} Express middleware function
  */
-const requireRole = (roleName) => {
+const requireRole = (...allowedRoles) => {
+    const normalizedAllowed = allowedRoles.map((r) => String(r).toLowerCase());
+
     return (req, res, next) => {
-        // Check if user is logged in first
         if (!req.session || !req.session.user) {
-            req.flash('error', 'You must be logged in to access this page.');
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'You must be logged in to access this page.');
+            }
             return res.redirect('/login');
         }
 
-        // Check if user's role matches the required role
-        if (req.session.user.roleName !== roleName) {
-            req.flash('error', 'You do not have permission to access this page.');
-            return res.redirect('/');
+        const currentRole = String(
+            req.session.user.roleName || req.session.user.role || ''
+        ).toLowerCase();
+
+        if (!normalizedAllowed.includes(currentRole)) {
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'You do not have permission to view that page.');
+            }
+            return res.status(403).redirect('/users');
         }
 
-        // User has required role, continue
-        next();
+        res.locals.isLoggedIn = true;
+        return next();
     };
 };
-
-
 
 export { requireLogin, requireRole };
