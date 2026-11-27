@@ -34,8 +34,8 @@ export async function createBooking({
         const bookingResult = await client.query(
             `INSERT INTO cse340finalproject.booking
                 (user_id, customer_name, customer_email, customer_phone, event_date, guest_count, notes, status, total_amount)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, 'confirmed', $8)
-             RETURNING booking_id, customer_name, customer_email, event_date, guest_count, status, total_amount, created_at`,
+            VALUES ($1, $2, $3, $4, $5, $6, $7, 'confirmed', $8)
+            RETURNING booking_id, customer_name, customer_email, event_date, guest_count, status, total_amount, created_at`,
             [
                 userId,
                 customerName,
@@ -54,7 +54,7 @@ export async function createBooking({
             await client.query(
                 `INSERT INTO cse340finalproject.booking_item
                     (booking_id, menu_item_id, trays, servings_per_tray, price_per_serving)
-                 VALUES ($1, $2, $3, $4, $5)`,
+                VALUES ($1, $2, $3, $4, $5)`,
                 [
                     booking.booking_id,
                     item.menu_item_id,
@@ -81,4 +81,28 @@ export async function createBooking({
             client.release();
         }
     }
+}
+
+export async function getBookedEventDates() {
+    const { rows } = await db.query(
+        `SELECT
+            TO_CHAR(event_date, 'YYYY-MM-DD') AS event_date,
+            status
+        FROM cse340finalproject.booking
+        WHERE status IS DISTINCT FROM 'cancelled'
+        ORDER BY event_date ASC`
+    );
+    return rows;
+}
+
+export async function isDateBooked(eventDate) {
+    const { rows } = await db.query(
+        `SELECT 1
+         FROM cse340finalproject.booking
+         WHERE event_date = $1::date
+           AND status IS DISTINCT FROM 'cancelled'
+         LIMIT 1`,
+        [eventDate]
+    );
+    return rows.length > 0;
 }

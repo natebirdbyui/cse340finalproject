@@ -38,7 +38,7 @@
 
                 <!-- STICKY ACTION BUTTON -->
                 <div class="cart-actions">
-                    <button id="checkout-btn">Proceed to Checkout</button>
+                    <a href="/cart" id="checkout-btn" class="checkout-link-btn">Proceed to Checkout</a>
                 </div>
 
             </aside>
@@ -56,7 +56,7 @@
 
                 <p>Click items to add them to your order.</p>
 
-                <!-- MENU GRID (JS INJECTS ITEMS HERE) -->
+                <!-- GUEST CALCULATOR -->
                 <section class="guest-calculator">
 
                     <h2>Plan Your Event</h2>
@@ -65,8 +65,8 @@
                         Number of Guests:
                     </label>
 
-                    <input  
-                        type="number" 
+                    <input
+                        type="number"
                         id="guest-count"
                         min="1"
                         max="2000"
@@ -80,6 +80,8 @@
                     </p>
 
                 </section>
+
+                <!-- MENU GRID -->
                 <div id="menu-list">
                     <% if (menuByCategory && Object.keys(menuByCategory).length > 0) { %>
                         <% Object.entries(menuByCategory).forEach(([category, items]) => { %>
@@ -136,55 +138,46 @@
         </div>
 
         <!-- MOBILE CART BAR -->
-<div class="mobile-cart-bar">
+        <div class="mobile-cart-bar">
+            <button type="button" id="open-cart">
+                🛒 View Order (<span id="mobile-count">0</span>)
+            </button>
+        </div>
 
-    <button id="open-cart">
+        <!-- MOBILE CART DRAWER -->
+        <div class="mobile-cart-drawer">
 
-        🛒 View Order
-        (<span id="mobile-count">0</span>)
+            <div class="drawer-header">
+                <h3>Your Order</h3>
+                <button type="button" id="close-cart">
+                    ✕ Close
+                </button>
+            </div>
 
-    </button>
+            <div id="mobile-cart-items"></div>
 
-</div>
+            <div class="drawer-summary">
+                <p>
+                    Subtotal:
+                    $<span id="mobile-subtotal">0.00</span>
+                </p>
 
+                <p>
+                    Tax:
+                    $<span id="mobile-tax">0.00</span>
+                </p>
 
+                <p class="mobile-total">
+                    Total:
+                    $<span id="mobile-total">0.00</span>
+                </p>
 
-<!-- MOBILE CART DRAWER -->
-<div class="mobile-cart-drawer">
+                <a href="/cart" id="mobile-checkout" class="checkout-link-btn">
+                    Proceed to Checkout
+                </a>
+            </div>
 
-    <div class="drawer-header">
-        <h3>Your Order</h3>
-        <button id="close-cart">
-            ✕ Close
-        </button>
-    </div>
-
-    <div id="mobile-cart-items"></div>
-
-    <div class="drawer-summary">
-
-    <p>
-        Subtotal:
-        $<span id="mobile-subtotal">0.00</span>
-    </p>
-
-    <p>
-        Tax:
-        $<span id="mobile-tax">0.00</span>
-    </p>
-
-    <p class="mobile-total">
-        Total:
-        $<span id="mobile-total">0.00</span>
-    </p>
-
-    <button id="mobile-checkout">
-        Proceed to Checkout
-    </button>
-
-</div>
-
-</div>
+        </div>
 
     </main>
 

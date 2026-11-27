@@ -1,6 +1,22 @@
+// guestCalculator.js
 const GUEST_KEY = "hipoc_guest_count";
 
 console.log("guestCalculator.js loaded");
+
+function syncGuestCountToServer(guests) {
+    fetch("/cart/guests", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+        },
+        body: JSON.stringify({
+            guest_count: Number.isInteger(guests) && guests >= 1 ? guests : 0
+        })
+    }).catch((err) => {
+        console.error("Failed to sync guest count to session:", err);
+    });
+}
 
 function calculateRecommendations(guests) {
     const cards = document.querySelectorAll(".menu-card");
@@ -36,6 +52,7 @@ export function initGuestCalculator() {
     if (Number.isInteger(savedGuests) && savedGuests >= 1 && savedGuests <= 2000) {
         input.value = String(savedGuests);
         calculateRecommendations(savedGuests);
+        syncGuestCountToServer(savedGuests);
     } else {
         calculateRecommendations(0);
     }
@@ -44,6 +61,7 @@ export function initGuestCalculator() {
         if (input.value === "") {
             localStorage.removeItem(GUEST_KEY);
             calculateRecommendations(0);
+            syncGuestCountToServer(0);
             window.dispatchEvent(new Event("guest:update"));
             return;
         }
@@ -53,6 +71,7 @@ export function initGuestCalculator() {
             input.value = "";
             localStorage.removeItem(GUEST_KEY);
             calculateRecommendations(0);
+            syncGuestCountToServer(0);
             window.dispatchEvent(new Event("guest:update"));
             return;
         }
@@ -64,6 +83,7 @@ export function initGuestCalculator() {
 
         localStorage.setItem(GUEST_KEY, String(guests));
         calculateRecommendations(guests);
+        syncGuestCountToServer(guests);
         window.dispatchEvent(new Event("guest:update"));
         console.log(`Guest count updated: ${guests}`);
     });

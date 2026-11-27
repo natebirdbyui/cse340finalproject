@@ -86,6 +86,12 @@ export function initAddToCart() {
         const recTrays = Number.parseInt(card?.dataset.recommendedTrays || "1", 10);
         const trays = Number.isInteger(recTrays) && recTrays >= 1 ? recTrays : 1;
 
+        const guestInput = document.getElementById("guest-count");
+        const guestCount = Number.parseInt(
+            guestInput?.value || localStorage.getItem("hipoc_guest_count") || "0",
+            10
+        );
+
         const originalText = btn.textContent.trim();
         btn.disabled = true;
         btn.textContent = "Adding...";
@@ -99,7 +105,8 @@ export function initAddToCart() {
                 },
                 body: JSON.stringify({
                     menu_item_id: menuItemId,
-                    trays
+                    trays,
+                    guest_count: Number.isInteger(guestCount) && guestCount > 0 ? guestCount : undefined
                 })
             });
 
@@ -108,7 +115,6 @@ export function initAddToCart() {
                 throw new Error(data.error || "Failed to add item to order");
             }
 
-            // Trigger fly-to-cart animation using card image -> sidebar or mobile cart button
             const cardImg = card?.querySelector("img");
             const cartTarget = document.querySelector(".cart-sidebar") || document.getElementById("open-cart");
             if (cardImg && cartTarget) {

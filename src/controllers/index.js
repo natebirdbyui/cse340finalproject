@@ -48,7 +48,7 @@ export const cartPage = (req, res) => {
 };
 
 export const loginPage = (req, res) => {
-    res.render('login', {
+    res.render('forms/login/login', {
         title: 'Login'
     });
 };  

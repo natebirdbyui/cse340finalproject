@@ -1,17 +1,56 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 
-    <main class="cart-page">
+<%
+    const sessionCart = typeof cart !== 'undefined' && cart
+        ? cart
+        : { items: [], totalTrays: 0, subtotal: 0, tax: 0, total: 0 };
+    const guestCount = typeof guests !== 'undefined' ? guests : 0;
+%>
 
+<main class="cart-page">
     <h1>Your Cart</h1>
 
     <div class="cart-page-layout">
-
         <!-- CART ITEMS -->
         <section class="cart-page-items">
             <h2>Your Order</h2>
             <div id="cart-page-items">
-                <!-- JS inserts cart items -->
+                <% if (!sessionCart.items || sessionCart.items.length === 0) { %>
+                    <p>Your cart is empty. <a href="/menu">Browse the menu</a> to add trays.</p>
+                <% } else { %>
+                    <% sessionCart.items.forEach((item) => { %>
+                        <%
+                            const trays = Number(item.trays) || 1;
+                            const trayPrice = Number(item.tray_price) || (Number(item.servings_per_tray) * Number(item.price_per_serving));
+                            const lineTotal = trays * trayPrice;
+                        %>
+                        <div class="cart-page-item">
+                            <span>
+                                <strong><%= item.name %></strong>
+                                <small>(<%= item.servings_per_tray %> servings/tray)</small>
+                            </span>
+
+                            <div class="qty-controls">
+                                <form action="/cart/update" method="POST" style="display:inline;">
+                                    <input type="hidden" name="menu_item_id" value="<%= item.menu_item_id %>">
+                                    <input type="hidden" name="trays" value="<%= trays - 1 %>">
+                                    <button type="submit" class="minus" aria-label="Decrease trays">−</button>
+                                </form>
+
+                                <span><%= trays %></span>
+
+                                <form action="/cart/update" method="POST" style="display:inline;">
+                                    <input type="hidden" name="menu_item_id" value="<%= item.menu_item_id %>">
+                                    <input type="hidden" name="trays" value="<%= trays + 1 %>">
+                                    <button type="submit" class="plus" aria-label="Increase trays">+</button>
+                                </form>
+                            </div>
+
+                            <span>$<%= lineTotal.toFixed(2) %></span>
+                        </div>
+                    <% }); %>
+                <% } %>
             </div>
         </section>
 
@@ -19,32 +58,40 @@
         <aside class="cart-page-summary">
             <h2>Order Summary</h2>
             <div class="summary-row">
-                <span>Subtotal</span>
+                <span>Subtotal (<%= sessionCart.totalTrays || 0 %> tray<%= sessionCart.totalTrays === 1 ? '' : 's' %>)</span>
                 <span>
-                    $<span id="page-subtotal">0.00</span>
+                    $<span id="page-subtotal"><%= Number(sessionCart.subtotal || 0).toFixed(2) %></span>
                 </span>
-            </div>
-            <div class="summary-row">
-                <span>Number of Guests</span>
-                <span id="cart-guest-count">0</span>
             </div>
 
             <div class="summary-row">
-                <span>Tax</span>
+                <span>Number of Guests</span>
+                <span id="cart-guest-count"><%= guestCount %></span>
+            </div>
+
+            <div class="summary-row">
+                <span>Tax (6%)</span>
                 <span>
-                    $<span id="page-tax">0.00</span>
+                    $<span id="page-tax"><%= Number(sessionCart.tax || 0).toFixed(2) %></span>
                 </span>
             </div>
-            
+
             <div class="summary-row total">
                 <span>Total</span>
                 <span>
-                    $<span id="page-total">0.00</span>
+                    $<span id="page-total"><%= Number(sessionCart.total || 0).toFixed(2) %></span>
                 </span>
             </div>
-            <button id="page-checkout-btn">
-                Proceed to Checkout
-            </button>
+
+            <% if (sessionCart.items && sessionCart.items.length > 0) { %>
+                <a href="/booking" id="page-checkout-btn" class="btn-checkout">
+                    Proceed to Checkout
+                </a>
+            <% } else { %>
+                <a href="/menu" class="btn-checkout">
+                    Select Menu Items
+                </a>
+            <% } %>
         </aside>
     </div>
 </main>

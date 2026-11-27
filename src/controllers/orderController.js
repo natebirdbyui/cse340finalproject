@@ -1,5 +1,5 @@
 import { getMenuItemById } from '../models/menuModel.js';
-import { createBooking } from '../models/bookingModel.js';
+import { createBooking, getBookedEventDates, isDateBooked } from '../models/bookingModel.js';
 
 const TAX_RATE = 0.06;
 
@@ -11,7 +11,12 @@ function ensureCart(req) {
     return req.session.cart;
 }
 
-function summarizeCart(cart) {
+function getSessionGuests(req) {
+    const guests = Number.parseInt(req.session?.guestCount, 10);
+    return Number.isInteger(guests) && guests > 0 ? guests : 0;
+}
+
+function summarizeCart(cart, guestCount = 0) {
     const subtotal = cart.reduce(
         (sum, item) => sum + Number(item.tray_price) * Number(item.trays),
         0
@@ -25,7 +30,8 @@ function summarizeCart(cart) {
         totalTrays,
         subtotal: Number(subtotal.toFixed(2)),
         tax,
-        total
+        total,
+        guestCount
     };
 }
 
@@ -33,6 +39,11 @@ export const addToCart = async (req, res, next) => {
     try {
         const menuItemId = Number.parseInt(req.body.menu_item_id, 10);
         const traysToAdd = Math.max(1, Number.parseInt(req.body.trays || '1', 10));
+        const incomingGuests = Number.parseInt(req.body.guest_count, 10);
+
+        if (req.session && Number.isInteger(incomingGuests) && incomingGuests >= 1 && incomingGuests <= 2000) {
+            req.session.guestCount = incomingGuests;
+        }
 
         const menuItem = await getMenuItemById(menuItemId);
         if (!menuItem) {
@@ -57,7 +68,7 @@ export const addToCart = async (req, res, next) => {
             });
         }
 
-        const summary = summarizeCart(cart);
+        const summary = summarizeCart(cart, getSessionGuests(req));
         if (req.headers.accept?.includes('application/json')) {
             return res.json({ ok: true, cart: summary });
         }
@@ -79,7 +90,7 @@ export const updateCartItem = (req, res) => {
         if (target) target.trays = trays;
     }
 
-    const summary = summarizeCart(req.session.cart);
+    const summary = summarizeCart(req.session.cart, getSessionGuests(req));
     if (req.headers.accept?.includes('application/json')) {
         return res.json({ ok: true, cart: summary });
     }
@@ -91,49 +102,96 @@ export const removeCartItem = (req, res) => {
     const cart = ensureCart(req);
     req.session.cart = cart.filter((item) => item.menu_item_id !== menuItemId);
 
-    const summary = summarizeCart(req.session.cart);
+    const summary = summarizeCart(req.session.cart, getSessionGuests(req));
     if (req.headers.accept?.includes('application/json')) {
         return res.json({ ok: true, cart: summary });
     }
     return res.redirect('/cart');
 };
 
+export const updateGuestCount = (req, res) => {
+    const parsed = Number.parseInt(req.body.guest_count, 10);
+    if (req.session) {
+        req.session.guestCount = Number.isInteger(parsed) && parsed >= 1
+            ? Math.min(parsed, 2000)
+            : 0;
+    }
+
+    const summary = summarizeCart(ensureCart(req), getSessionGuests(req));
+    if (req.headers.accept?.includes('application/json')) {
+        return res.json({ ok: true, guestCount: summary.guestCount, cart: summary });
+    }
+    return res.redirect('back');
+};
+
 export const getCartJson = (req, res) => {
-    res.json({ ok: true, cart: summarizeCart(ensureCart(req)) });
+    res.json({
+        ok: true,
+        cart: summarizeCart(ensureCart(req), getSessionGuests(req))
+    });
 };
 
 export const renderCartPage = (req, res) => {
+    const guests = getSessionGuests(req);
     res.render('cart', {
         title: 'Your Cart',
-        cart: summarizeCart(ensureCart(req))
+        cart: summarizeCart(ensureCart(req), guests),
+        guests
     });
 };
 
 export const renderBookingPage = (req, res) => {
+    const guests = getSessionGuests(req);
     res.render('booking', {
         title: 'Booking & Checkout',
-        cart: summarizeCart(ensureCart(req)),
+        cart: summarizeCart(ensureCart(req), guests),
+        guests,
         formData: {},
-        errorMessage: null
+        errorMessage: null,
+        confirmation: null
     });
 };
 
 export const submitBooking = async (req, res, next) => {
     try {
-        const cartSummary = summarizeCart(ensureCart(req));
-        const customerName = (req.body.customer_name || '').trim();
-        const customerEmail = (req.body.customer_email || '').trim();
-        const customerPhone = (req.body.customer_phone || '').trim() || null;
-        const eventDate = (req.body.event_date || '').trim();
-        const guestCount = Number.parseInt(req.body.guest_count, 10);
-        const notes = (req.body.notes || '').trim() || null;
+        const sessionGuests = getSessionGuests(req);
+        const cartSummary = summarizeCart(ensureCart(req), sessionGuests);
+
+        const firstName = (req.body.fname || '').trim();
+        const lastName = (req.body.lname || '').trim();
+        const customerName = (
+            req.body.customer_name || `${firstName} ${lastName}`
+        ).trim();
+
+        const customerEmail = (req.body.customer_email || req.body.email || '').trim();
+        const customerPhone = (req.body.customer_phone || req.body.phone || '').trim() || null;
+        const eventDate = (req.body.event_date || req.body['event-date'] || '').trim();
+
+        const rawGuestCount = Number.parseInt(req.body.guest_count, 10);
+        const guestCount = Number.isInteger(rawGuestCount) && rawGuestCount > 0
+            ? rawGuestCount
+            : sessionGuests;
+
+        const extraDetails = [
+            req.body['event-name'] ? `Event: ${req.body['event-name'].trim()}` : '',
+            req.body['event-time'] ? `Time: ${req.body['event-time'].trim()}` : '',
+            req.body['event-type'] ? `Type: ${req.body['event-type'].trim()}` : '',
+            req.body.street
+                ? `Address: ${req.body.street.trim()}, ${(req.body.city || '').trim()}, ${(req.body.state || '').trim()} ${(req.body.zip || '').trim()}`
+                : '',
+            (req.body.notes || '').trim()
+        ].filter(Boolean);
+
+        const notes = extraDetails.length ? extraDetails.join(' | ') : null;
 
         if (!cartSummary.items.length) {
             return res.status(400).render('booking', {
                 title: 'Booking & Checkout',
                 cart: cartSummary,
+                guests: guestCount,
                 formData: req.body,
-                errorMessage: 'Please add at least one menu tray before completing your order.'
+                errorMessage: 'Please add at least one menu tray before completing your order.',
+                confirmation: null
             });
         }
 
@@ -141,8 +199,22 @@ export const submitBooking = async (req, res, next) => {
             return res.status(400).render('booking', {
                 title: 'Booking & Checkout',
                 cart: cartSummary,
+                guests: guestCount,
                 formData: req.body,
-                errorMessage: 'Please fill out your name, email, event date, and a valid guest count.'
+                errorMessage: 'Please fill out your name, email, event date, and a valid guest count.',
+                confirmation: null
+            });
+        }
+
+        const alreadyBooked = await isDateBooked(eventDate);
+        if (alreadyBooked) {
+            return res.status(409).render('booking', {
+                title: 'Booking & Checkout',
+                cart: cartSummary,
+                guests: guestCount,
+                formData: req.body,
+                errorMessage: `Sorry, ${eventDate} is already booked. Please choose another available date on the calendar.`,
+                confirmation: null
             });
         }
 
@@ -161,15 +233,33 @@ export const submitBooking = async (req, res, next) => {
         });
 
         req.session.cart = [];
+        req.session.guestCount = 0;
         req.session.lastBooking = confirmation;
 
         return res.render('booking', {
             title: 'Order Confirmed',
-            cart: summarizeCart([]),
+            cart: summarizeCart([], 0),
+            guests: 0,
             formData: {},
             errorMessage: null,
             confirmation
         });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getBookedDatesJson = async (req, res, next) => {
+    try {
+        const booked = await getBookedEventDates();
+        const events = booked.map((row) => ({
+            title: "Booked Date",
+            start: row.event_date,
+            color: "#b91c1c",
+            allDay: true
+        }));
+
+        return res.json({ ok: true, events });
     } catch (err) {
         next(err);
     }

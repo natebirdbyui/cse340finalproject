@@ -6,37 +6,59 @@
         Register for a new account by providing your information below. All fields are required and passwords must meet security requirements.
     </p>
 
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+        <div class="alert alert-error" role="alert">
+            <p><%= errorMessage %></p>
+        </div>
+    <% } %>
+
     <form method="POST" action="/register" class="registration-form">
         <!-- Name field -->
         <div class="form-group">
             <label for="name">Name</label>
-            <input type="text" id="name" name="name"
-                    minlength="2" required
-                    placeholder="Your name?">
+            <input
+                type="text"
+                id="name"
+                name="name"
+                minlength="2"
+                required
+                placeholder="Your name?"
+                value="<%= typeof formData !== 'undefined' && formData?.name ? formData.name : '' %>">
         </div>
 
         <!-- Email field -->
         <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" 
+            <input
+                type="email"
+                id="email"
+                name="email"
                 required
-                placeholder="Enter your email">
+                placeholder="Enter your email"
+                value="<%= typeof formData !== 'undefined' && formData?.email ? formData.email : '' %>">
         </div>
 
         <!-- Email confirmation field -->
         <div class="form-group">
             <label for="emailConfirm">Confirm Email</label>
-            <input type="email" id="emailConfirm" name="emailConfirm" 
+            <input
+                type="email"
+                id="emailConfirm"
+                name="emailConfirm"
                 required
-                placeholder="Confirm your email">
+                placeholder="Confirm your email"
+                value="<%= typeof formData !== 'undefined' && formData?.emailConfirm ? formData.emailConfirm : '' %>">
         </div>
 
         <!-- Password field -->
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" 
-                minlength="8" 
-                pattern="(?=.*[0-9])(?=.*[!@#$%^&*]).*" 
+            <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                pattern="(?=.*[0-9])(?=.*[!@#$%^&*]).*"
                 required
                 placeholder="Enter your password"
             >
@@ -48,9 +70,12 @@
         <!-- Password confirmation field -->
         <div class="form-group">
             <label for="passwordConfirm">Confirm Password</label>
-            <input type="password" id="passwordConfirm" name="passwordConfirm" 
-                minlength="8" 
-                pattern="(?=.*[0-9])(?=.*[!@#$%^&*]).*" 
+            <input
+                type="password"
+                id="passwordConfirm"
+                name="passwordConfirm"
+                minlength="8"
+                pattern="(?=.*[0-9])(?=.*[!@#$%^&*]).*"
                 required
                 placeholder="Confirm your password"
             >

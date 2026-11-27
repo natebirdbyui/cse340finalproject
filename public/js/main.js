@@ -1,5 +1,4 @@
 // main.js
-
 import { initSidebarMenu } from "./navigation.js";
 
 console.log("main.js loaded:", location.pathname);
@@ -23,49 +22,38 @@ document.addEventListener("DOMContentLoaded", async () => {
         loadAboutUsSlideshow();
     }
 
-    // Menu Page
+    // Menu Page (backend session cart via cartUI.js)
     if (document.querySelector(".menu-page")) {
         const { initGuestCalculator } = await import("./guestCalculator.js");
         const { initCartSidebar, initAddToCart } = await import("./cartUI.js");
-        const { initCheckoutBar } = await import("./checkoutUI.js");
         const { initMobileCart } = await import("./mobileCart.js");
-        const { initCheckoutNavigation } = await import("./checkoutNavigation.js");
 
         initGuestCalculator();
         initCartSidebar();
         initAddToCart();
-        initCheckoutBar();
         initMobileCart();
-        initCheckoutNavigation();
     }
 
-    // Booking Page
+    // Booking Page (server-rendered cart + POST /booking)
     if (document.querySelector("#checkout-form")) {
-        const { initBookingPage } = await import("./booking.js");
-        const { initGuestCalculator } = await import("./guestCalculator.js");
         const { initBookingValidation } = await import("./bookingValidation.js");
-        const { initCheckoutNavigation } = await import("./checkoutNavigation.js");
         const { initCalendar } = await import("./calendar.js");
 
-        initBookingPage();
-        initGuestCalculator();
         initBookingValidation();
-        initCheckoutNavigation();
         initCalendar();
-    }
 
-    // Cart Page
-    if (document.querySelector(".cart-page")) {
-        const { initCartPage } = await import("./cartPage.js");
-        const { initCheckoutNavigation } = await import("./checkoutNavigation.js");
-
-        initCartPage();
-        initCheckoutNavigation();
-    }
-
-    // Checkout Complete Page
-    if (document.querySelector(".checkout-complete")) {
-        const { initCheckoutComplete } = await import("./checkoutComplete.js");
-        initCheckoutComplete();
+        // Sync guest count input on booking page with display + fallback from localStorage if session had 0
+        const guestInput = document.getElementById("guest_count");
+        const guestDisplay = document.getElementById("booking-guests");
+        if (guestInput && guestDisplay) {
+            const savedGuests = Number.parseInt(localStorage.getItem("hipoc_guest_count") || "", 10);
+            if (!guestInput.value && Number.isInteger(savedGuests) && savedGuests > 0) {
+                guestInput.value = String(savedGuests);
+                guestDisplay.textContent = String(savedGuests);
+            }
+            guestInput.addEventListener("input", () => {
+                guestDisplay.textContent = guestInput.value || "0";
+            });
+        }
     }
 });

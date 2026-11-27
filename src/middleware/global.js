@@ -18,11 +18,11 @@ const getCurrentGreeting = () => {
 /**
  * Express middleware that adds head asset management functionality to routes.
  * Provides arrays for storing CSS and JS assets with priority support.
- * 
+ *
  * Adds these methods to the response object:
  * - res.addStyle(css, priority) - Add CSS/link tags to head
- * - res.addScript(js, priority) - Add script tags 
- * 
+ * - res.addScript(js, priority) - Add script tags
+ *
  * Adds these functions to EJS templates via res.locals:
  * - renderStyles() - Outputs all CSS in priority order (high to low)
  * - renderScripts() - Outputs all JS in priority order (high to low)
@@ -41,18 +41,18 @@ const setHeadAssetsFunctionality = (res) => {
 
     // These functions will be available in EJS templates
     res.locals.renderStyles = () => {
-        return res.locals.styles
+        return [...res.locals.styles]
             // Sort by priority: higher numbers load first
             .sort((a, b) => b.priority - a.priority)
-            .map(item => item.content)
+            .map((item) => item.content)
             .join('\n');
     };
 
     res.locals.renderScripts = () => {
-        return res.locals.scripts
+        return [...res.locals.scripts]
             // Sort by priority: higher numbers load first
             .sort((a, b) => b.priority - a.priority)
-            .map(item => item.content)
+            .map((item) => item.content)
             .join('\n');
     };
 };
@@ -81,11 +81,9 @@ const addLocalVariables = (req, res, next) => {
 
     setHeadAssetsFunctionality(res);
 
-    // Convenience variable for UI state based on session state
+    // Convenience variables for UI and auth state based on session state
+    res.locals.currentUser = req.session?.user || null;
     res.locals.isLoggedIn = Boolean(req.session?.user || req.session?.isLoggedIn);
-    if (req.session && req.session.user) {
-        res.locals.isLoggedIn = true;
-    }  
 
     // Continue to the next middleware or route handler
     next();

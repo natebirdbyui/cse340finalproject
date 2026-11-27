@@ -2,6 +2,8 @@ import bcrypt from 'bcryptjs';
 import db from '../models/db.js';
 
 const LOGIN_VIEW = 'forms/login/login';
+const REGISTER_VIEW = 'forms/register/register';
+const PASSWORD_REGEX = /^(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
 
 export const renderLoginPage = (req, res) => {
     if (req.session?.user) {
@@ -51,6 +53,7 @@ export const loginUser = async (req, res, next) => {
 
         const existingCart = req.session.cart;
         const existingGuests = req.session.guestCount;
+        const userRole = user.role || 'user';
 
         req.session.regenerate((err) => {
             if (err) return next(err);
@@ -62,8 +65,123 @@ export const loginUser = async (req, res, next) => {
                 user_id: user.user_id,
                 name: user.name,
                 email: user.email,
-                role: user.role || 'user'
+                role: userRole,
+                roleName: userRole
             };
+
+            if (typeof req.flash === 'function') {
+                req.flash('success', `Welcome back, ${user.name}!`);
+            }
+
+            return res.redirect('/users');
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const renderRegisterPage = (req, res) => {
+    if (req.session?.user) {
+        return res.redirect('/users');
+    }
+
+    return res.render(REGISTER_VIEW, {
+        title: 'Register',
+        formData: {},
+        errorMessage: null
+    });
+};
+
+export const registerUser = async (req, res, next) => {
+    try {
+        const name = (req.body.name || '').trim();
+        const email = (req.body.email || '').trim().toLowerCase();
+        const emailConfirm = (req.body.emailConfirm || '').trim().toLowerCase();
+        const password = req.body.password || '';
+        const passwordConfirm = req.body.passwordConfirm || '';
+
+        const stickyData = { name, email, emailConfirm };
+
+        if (!name || name.length < 2) {
+            return res.status(400).render(REGISTER_VIEW, {
+                title: 'Register',
+                formData: stickyData,
+                errorMessage: 'Please enter your name (at least 2 characters).'
+            });
+        }
+
+        if (!email || email !== emailConfirm) {
+            return res.status(400).render(REGISTER_VIEW, {
+                title: 'Register',
+                formData: stickyData,
+                errorMessage: 'Email addresses must match.'
+            });
+        }
+
+        if (!PASSWORD_REGEX.test(password)) {
+            return res.status(400).render(REGISTER_VIEW, {
+                title: 'Register',
+                formData: stickyData,
+                errorMessage: 'Password must be at least 8 characters and include a number and special character.'
+            });
+        }
+
+        if (password !== passwordConfirm) {
+            return res.status(400).render(REGISTER_VIEW, {
+                title: 'Register',
+                formData: stickyData,
+                errorMessage: 'Passwords must match.'
+            });
+        }
+
+        const existing = await db.query(
+            `SELECT user_id
+             FROM cse340finalproject.users
+             WHERE LOWER(email) = $1
+             LIMIT 1`,
+            [email]
+        );
+
+        if (existing.rows.length > 0) {
+            return res.status(409).render(REGISTER_VIEW, {
+                title: 'Register',
+                formData: stickyData,
+                errorMessage: 'An account with that email already exists. Try logging in instead.'
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const { rows } = await db.query(
+            `INSERT INTO cse340finalproject.users
+                (name, email, password_hash, role)
+             VALUES ($1, $2, $3, 'user')
+             RETURNING user_id, name, email, role`,
+            [name, email, passwordHash]
+        );
+
+        const createdUser = rows[0];
+        const existingCart = req.session.cart;
+        const existingGuests = req.session.guestCount;
+        const userRole = createdUser.role || 'user';
+
+        req.session.regenerate((err) => {
+            if (err) return next(err);
+
+            if (Array.isArray(existingCart)) req.session.cart = existingCart;
+            if (existingGuests) req.session.guestCount = existingGuests;
+
+            req.session.user = {
+                user_id: createdUser.user_id,
+                name: createdUser.name,
+                email: createdUser.email,
+                role: userRole,
+                roleName: userRole
+            };
+
+            if (typeof req.flash === 'function') {
+                req.flash('success', `Account created! Welcome, ${createdUser.name}!`);
+            }
 
             return res.redirect('/users');
         });
