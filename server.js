@@ -6,53 +6,31 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { startSessionCleanup } from './src/utils/session-cleanup.js';
 import flash from './src/middleware/flash.js';
+
 // Import MVC components
 import routes from './src/controllers/routes.js';
 import { addLocalVariables } from './src/middleware/global.js';
-//import database components
+
+// Import database components
 import { setupDatabase, testConnection } from './src/models/setup.js';
+
 /**
  * Server configuration
  */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production' || Boolean(process.env.RENDER);;
+const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
+const isProduction = !NODE_ENV.includes('dev');
 const PORT = process.env.PORT || 3000;
-
-
 
 /**
  * Setup Express Server
  */
 const app = express();
-// Initialize PostgreSQL session store
-const pgSession = connectPgSimple(session);
 
-// Configure session middleware
-app.use(session({
-    store: new pgSession({
-        conObject: {
-            connectionString: process.env.DB_URL
-        },
-        tableName: 'session',
-        createTableIfMissing: true
-    }),
-    secret: process.env.SESSION_SECRET || 'fallback_development_secret',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        secure: NODE_ENV.includes('dev') !== true,
-        httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }
-}));
+// Required on Render so Express trusts X-Forwarded-Proto and knows requests are HTTPS
+app.set('trust proxy', 1);
 
-// Start automatic session cleanup
-startSessionCleanup();
-
-/**
- * Configure Express
- */
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Allow Express to receive and process POST data
@@ -61,34 +39,42 @@ app.use(express.json());
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/views'));
-// Required on Render so Express trusts X-Forwarded-Proto and knows requests are HTTPS
-app.set('trust proxy', 1);
+
+// Initialize PostgreSQL session store
+const PgSession = connectPgSimple(session);
+
 app.use(
     session({
         store: new PgSession({
-            pool,
-            tableName: 'session', // must match your PostgreSQL session table
-            createTableIfMissing: true,
+            conObject: {
+                connectionString: process.env.DB_URL
+            },
+            tableName: 'session',
+            createTableIfMissing: true
         }),
-        secret: process.env.SESSION_SECRET,
+        secret: process.env.SESSION_SECRET || 'fallback_development_secret',
         resave: false,
         saveUninitialized: false,
         cookie: {
+            secure: isProduction,
             httpOnly: true,
-            secure: isProduction, // true on Render (HTTPS), false on 127.0.0.1 (HTTP)
-            sameSite: 'lax',      // allows same-origin fetch requests from cartUi.js
-            maxAge: 1000 * 60 * 60 * 24, // 24 hours
-        },
+            sameSite: 'lax',
+            maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        }
     })
 );
+
+// Start automatic session cleanup
+startSessionCleanup();
+
 /**
  * Global Middleware (sets isLoggedIn, currentYear, greetings, etc.)
  */
 app.use(addLocalVariables);
 
-
 // Flash message middleware (must come after session and global middleware)
 app.use(flash);
+
 /**
  * Routes
  */
@@ -119,9 +105,9 @@ app.use((err, req, res, next) => {
     // Prepare data for the template
     const context = {
         title: status === 404 ? 'Page Not Found' : 'Server Error',
-        error: NODE_ENV === 'production' ? 'An error occurred' : err.message,
-        stack: NODE_ENV === 'production' ? null : err.stack,
-        NODE_ENV // Our WebSocket check needs this and its convenient to pass along
+        error: isProduction ? 'An error occurred' : err.message,
+        stack: isProduction ? null : err.stack,
+        NODE_ENV
     };
 
     // Render the appropriate error template with fallback
@@ -142,7 +128,7 @@ if (NODE_ENV.includes('dev')) {
     const ws = await import('ws');
 
     try {
-        const wsPort = parseInt(PORT) + 1;
+        const wsPort = parseInt(PORT, 10) + 1;
         const wsServer = new ws.WebSocketServer({ port: wsPort });
 
         wsServer.on('listening', () => {
