@@ -69,13 +69,13 @@ VALUES
     ('Entree', 'Smoked Bacon Wrapped Chicken Bombs', 8, 7.00, 'Smoked bacon wrapped chicken bombs, a flavorful and indulgent entree option. These bombs are made with tender chicken breasts stuffed with a savory filling, wrapped in crispy bacon, and smoked to perfection. The result is a deliciously smoky and juicy dish that will satisfy any meat lover''s cravings.', '/images/food/rsz_chicken_bombs.jpg')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO cse340finalproject.users (name, email, password_hash, role)
+INSERT INTO cse340finalproject."user" (full_name, email, password_hash, role)
 VALUES
     ('Nate Bird', 'natebird@hipoc.com', '$2b$10$a9xTRfKjqiMw/sL1i0o5jeAI7LUTlFaXWLXAMXua4LebBHD0n6n46', 'admin'),
     ('Andrew Bird', 'adbird@hipoc.com', '$2b$10$a9xTRfKjqiMw/sL1i0o5jeAI7LUTlFaXWLXAMXua4LebBHD0n6n46', 'staff'),
     ('Billy Bob', 'billybob@norton.com', '$2b$10$a9xTRfKjqiMw/sL1i0o5jeAI7LUTlFaXWLXAMXua4LebBHD0n6n46', 'user')
 ON CONFLICT (email) DO UPDATE
 SET
-    name = EXCLUDED.name,
+    full_name = EXCLUDED.full_name,
     password_hash = EXCLUDED.password_hash,
     role = EXCLUDED.role;

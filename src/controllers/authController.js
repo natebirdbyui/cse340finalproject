@@ -31,8 +31,8 @@ export const loginUser = async (req, res, next) => {
         }
 
         const { rows } = await db.query(
-            `SELECT user_id, name, email, password_hash, role
-             FROM cse340finalproject.users
+            `SELECT user_id, full_name, email, password_hash, role
+             FROM cse340finalproject."user"
              WHERE LOWER(email) = $1
              LIMIT 1`,
             [email]
@@ -63,14 +63,15 @@ export const loginUser = async (req, res, next) => {
 
             req.session.user = {
                 user_id: user.user_id,
-                name: user.name,
+                name: user.full_name,
+                full_name: user.full_name,
                 email: user.email,
                 role: userRole,
                 roleName: userRole
             };
 
             if (typeof req.flash === 'function') {
-                req.flash('success', `Welcome back, ${user.name}!`);
+                req.flash('success', `Welcome back, ${user.full_name}!`);
             }
 
             return res.redirect('/users');
@@ -136,7 +137,7 @@ export const registerUser = async (req, res, next) => {
 
         const existing = await db.query(
             `SELECT user_id
-             FROM cse340finalproject.users
+             FROM cse340finalproject."user"
              WHERE LOWER(email) = $1
              LIMIT 1`,
             [email]
@@ -153,10 +154,10 @@ export const registerUser = async (req, res, next) => {
         const passwordHash = await bcrypt.hash(password, 10);
 
         const { rows } = await db.query(
-            `INSERT INTO cse340finalproject.users
-                (name, email, password_hash, role)
+            `INSERT INTO cse340finalproject."user"
+                (full_name, email, password_hash, role)
              VALUES ($1, $2, $3, 'user')
-             RETURNING user_id, name, email, role`,
+             RETURNING user_id, full_name, email, role`,
             [name, email, passwordHash]
         );
 
@@ -173,14 +174,15 @@ export const registerUser = async (req, res, next) => {
 
             req.session.user = {
                 user_id: createdUser.user_id,
-                name: createdUser.name,
+                name: createdUser.full_name,
+                full_name: createdUser.full_name,
                 email: createdUser.email,
                 role: userRole,
                 roleName: userRole
             };
 
             if (typeof req.flash === 'function') {
-                req.flash('success', `Account created! Welcome, ${createdUser.name}!`);
+                req.flash('success', `Account created! Welcome, ${createdUser.full_name}!`);
             }
 
             return res.redirect('/users');
