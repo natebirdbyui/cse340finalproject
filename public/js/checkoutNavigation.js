@@ -8,7 +8,7 @@ export function initCheckoutNavigation() {
 
     if (checkoutBtn) {
         checkoutBtn.addEventListener("click", () => {
-            window.location.href = "../cart/cart.html";
+            window.location.href = "../cart";
         });
     }
 
@@ -18,7 +18,7 @@ export function initCheckoutNavigation() {
 
     if (pageCheckoutBtn) {
         pageCheckoutBtn.addEventListener("click", () => {
-            window.location.href = "../booking/booking.html";
+            window.location.href = "../booking";
         });
     }
 
