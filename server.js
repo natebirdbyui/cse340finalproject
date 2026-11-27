@@ -16,8 +16,10 @@ import { setupDatabase, testConnection } from './src/models/setup.js';
  */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
+const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production' || Boolean(process.env.RENDER);;
 const PORT = process.env.PORT || 3000;
+
+
 
 /**
  * Setup Express Server
@@ -59,7 +61,26 @@ app.use(express.json());
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/views'));
-
+// Required on Render so Express trusts X-Forwarded-Proto and knows requests are HTTPS
+app.set('trust proxy', 1);
+app.use(
+    session({
+        store: new PgSession({
+            pool,
+            tableName: 'session', // must match your PostgreSQL session table
+            createTableIfMissing: true,
+        }),
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            secure: isProduction, // true on Render (HTTPS), false on 127.0.0.1 (HTTP)
+            sameSite: 'lax',      // allows same-origin fetch requests from cartUi.js
+            maxAge: 1000 * 60 * 60 * 24, // 24 hours
+        },
+    })
+);
 /**
  * Global Middleware (sets isLoggedIn, currentYear, greetings, etc.)
  */
