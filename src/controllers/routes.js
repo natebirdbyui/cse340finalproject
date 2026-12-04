@@ -45,17 +45,20 @@ router.post('/register', registerUser);
 router.get('/users', requireLogin, userPage);
 router.get('/register/list', requireRole('admin', 'staff'), getAllUsers);
 
-// Cart & Booking routes (session + PostgreSQL backed)
+
 router.get('/api/cart', getCartJson);
 router.get('/api/bookings/dates', getBookedDatesJson);
+
+// Cart & Booking routes (session + PostgreSQL backed)
 router.post('/cart/add', addToCart);
 router.post('/cart/update', updateCartItem);
 router.post('/cart/remove', removeCartItem);
 router.post('/cart/guests', updateGuestCount);
 router.get('/cart', renderCartPage);
 
-router.get('/booking', renderBookingPage);
-router.post('/booking', submitBooking);
+//booking page routes with login required
+router.get('/booking', requireLogin, renderBookingPage);
+router.post('/booking', requireLogin, submitBooking);
 
 // Page-specific CSS partials
 router.use('/', (req, res, next) => {
