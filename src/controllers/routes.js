@@ -29,7 +29,45 @@ import { requireLogin, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
-// Page routes
+// Page-specific CSS partials (must be registered BEFORE routes that call res.render)
+router.use('/', (req, res, next) => {
+    if (req.path === '/') {
+        res.addStyle('<link rel="stylesheet" href="/css/partials/hero-banner.css">');
+    }
+    next();
+});
+
+router.use('/menu', (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/menu.css">');
+    next();
+});
+
+router.use('/about_us', (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/about-us.css">');
+    next();
+});
+
+router.use('/contact_us', (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/contact-us.css">');
+    next();
+});
+
+router.use(['/login', '/register'], (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/login.css">');
+    next();
+});
+
+router.use('/cart', (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/cart-page.css">');
+    next();
+});
+
+router.use('/booking', (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/partials/booking.css">\n<link rel="stylesheet" href="/css/partials/calendar.css">');
+    next();
+});
+
+// Public page & auth routes
 router.get('/', homePage);
 router.get('/menu', menuPage);
 router.get('/contact_us', contactPage);
@@ -44,50 +82,17 @@ router.post('/register', registerUser);
 router.get('/users', requireLogin, userPage);
 router.get('/register/list', requireRole('admin', 'staff'), getAllUsers);
 
-
+// Cart & calendar API routes (guests can browse menu and build a cart)
 router.get('/api/cart', getCartJson);
 router.get('/api/bookings/dates', getBookedDatesJson);
-
-// Cart & Booking routes (session + PostgreSQL backed)
 router.post('/cart/add', addToCart);
 router.post('/cart/update', updateCartItem);
 router.post('/cart/remove', removeCartItem);
 router.post('/cart/guests', updateGuestCount);
 router.get('/cart', renderCartPage);
 
-//booking page routes with login required
+// Booking routes (require login or registration to book)
 router.get('/booking', requireLogin, renderBookingPage);
 router.post('/booking', requireLogin, submitBooking);
-
-// Page-specific CSS partials
-router.use('/', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/hero-banner.css">');
-    next();
-});
-
-router.use('/about_us', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/about-us.css">');
-    next();
-});
-
-router.use('/booking', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/booking.css"> <link rel="stylesheet" href="/css/partials/calendar.css">');
-    next();
-});
-
-router.use('/menu', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/menu.css">');
-    next();
-});
-
-router.use('/contact_us', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/contact-us.css">');
-    next();
-});
-
-router.use('/cart', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/partials/cart-page.css">');
-    next();
-});
 
 export default router;

@@ -1,0 +1,132 @@
+/* login.css */
+
+main {
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    background-color: #f5f5f5;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+main h1 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #52381D;
+    text-align: center;
+}
+
+main > p {
+    text-align: center;
+    margin-bottom: 24px;
+    line-height: 1.5;
+    color: #333;
+}
+
+main > p a,
+.form-footer a {
+    color: #52381D;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+main > p a:hover,
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+.alert-error {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background-color: #fde8e8;
+    border: 1px solid #f5b7b7;
+    color: #9b1c1c;
+    text-align: center;
+}
+
+.alert-error p {
+    margin: 0;
+}
+
+.login-form,
+.registration-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-weight: bold;
+    color: #222;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    background-color: #fff;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #52381D;
+    box-shadow: 0 0 5px rgba(82, 56, 29, 0.35);
+}
+
+.help-text {
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.login-form button[type="submit"],
+.registration-form button[type="submit"] {
+    margin-top: 8px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    background-color: #52381D;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.login-form button[type="submit"]:hover,
+.registration-form button[type="submit"]:hover {
+    background-color: #7a542c;
+}
+
+.form-footer {
+    margin-top: 8px;
+    text-align: center;
+    color: #333;
+}
+
+.form-footer p {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    main {
+        margin: 20px 12px;
+        padding: 20px;
+    }
+
+    .form-group input,
+    .login-form button[type="submit"],
+    .registration-form button[type="submit"] {
+        min-height: 44px;
+    }
+}
