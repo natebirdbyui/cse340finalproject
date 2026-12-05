@@ -1,6 +1,8 @@
 <%- include('../../partials/head') %>
 <%- include('../../partials/header') %>
 
+<% const viewerRole = String(currentUser?.roleName || currentUser?.role || '').toLowerCase(); %>
+
 <main class="users-list-page">
     <h1><%= title %></h1>
 
@@ -14,6 +16,9 @@
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <% if (viewerRole === 'admin') { %>
+                        <th>Actions</th>
+                    <% } %>
                 </tr>
             </thead>
             <tbody>
@@ -23,6 +28,24 @@
                         <td><%= u.full_name %></td>
                         <td><%= u.email %></td>
                         <td><%= u.role %></td>
+                        <% if (viewerRole === 'admin') { %>
+                            <td>
+                                <form action="/users/<%= u.user_id %>/role" method="POST" style="display:inline-flex; gap:6px; align-items:center;">
+                                    <input type="hidden" name="full_name" value="<%= u.full_name %>">
+                                    <input type="hidden" name="email" value="<%= u.email %>">
+                                    <select name="role">
+                                        <option value="user" <%= u.role === 'user' ? 'selected' : '' %>>user</option>
+                                        <option value="staff" <%= u.role === 'staff' ? 'selected' : '' %>>staff</option>
+                                        <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+                                    </select>
+                                    <button type="submit">Save</button>
+                                </form>
+
+                                <form action="/users/<%= u.user_id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this user account?');">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        <% } %>
                     </tr>
                 <% }) %>
             </tbody>

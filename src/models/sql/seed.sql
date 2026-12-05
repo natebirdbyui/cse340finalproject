@@ -79,3 +79,14 @@ SET
     full_name = EXCLUDED.full_name,
     password_hash = EXCLUDED.password_hash,
     role = EXCLUDED.role;
+
+CREATE TABLE IF NOT EXISTS cse340finalproject.contact_messages (
+    message_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(40),
+    email VARCHAR(160) NOT NULL,
+    subject VARCHAR(160) NOT NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'new',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);

@@ -216,3 +216,65 @@ export const getAllUsers = async (req, res, next) => {
         next(err);
     }
 };
+
+export const updateUserById = async (req, res, next) => {
+    try {
+        const targetId = Number.parseInt(req.params.id, 10);
+        const fullName = (req.body.full_name || '').trim();
+        const email = (req.body.email || '').trim().toLowerCase();
+        const role = String(req.body.role || 'user').trim().toLowerCase();
+
+        const allowedRoles = ['admin', 'staff', 'user'];
+        if (!Number.isInteger(targetId) || !fullName || !email || !allowedRoles.includes(role)) {
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'Invalid user details or role.');
+            }
+            return res.redirect('/register/list');
+        }
+
+        await db.query(
+            `UPDATE cse340finalproject."user"
+             SET full_name = $1, email = $2, role = $3
+             WHERE user_id = $4`,
+            [fullName, email, role, targetId]
+        );
+
+        if (typeof req.flash === 'function') {
+            req.flash('success', 'User account updated.');
+        }
+        return res.redirect('/register/list');
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const deleteUserById = async (req, res, next) => {
+    try {
+        const targetId = Number.parseInt(req.params.id, 10);
+        const currentUserId = Number.parseInt(req.session?.user?.user_id, 10);
+
+        if (!Number.isInteger(targetId)) {
+            return res.redirect('/register/list');
+        }
+
+        if (currentUserId && targetId === currentUserId) {
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'You cannot delete the account you are currently logged into.');
+            }
+            return res.redirect('/register/list');
+        }
+
+        await db.query(
+            `DELETE FROM cse340finalproject."user"
+             WHERE user_id = $1`,
+            [targetId]
+        );
+
+        if (typeof req.flash === 'function') {
+            req.flash('success', 'User account deleted.');
+        }
+        return res.redirect('/register/list');
+    } catch (err) {
+        next(err);
+    }
+};

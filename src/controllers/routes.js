@@ -12,7 +12,9 @@ import {
     renderRegisterPage,
     registerUser,
     logoutUser,
-    getAllUsers
+    getAllUsers,
+    updateUserById,
+    deleteUserById
 } from './authController.js';
 import {
     addToCart,
@@ -81,6 +83,11 @@ router.post('/register', registerUser);
 // Protected account & staff/admin directory routes
 router.get('/users', requireLogin, userPage);
 router.get('/register/list', requireRole('admin', 'staff'), getAllUsers);
+// router.get('/contact/responses', requireRole('admin', 'staff'), getContactResponses); // uncomment once imported
+
+// Admin-only account management routes
+router.post('/users/:id/role', requireRole('admin'), updateUserById);
+router.post('/users/:id/delete', requireRole('admin'), deleteUserById);
 
 // Cart & calendar API routes (guests can browse menu and build a cart)
 router.get('/api/cart', getCartJson);
