@@ -3,8 +3,11 @@ import {
     homePage,
     menuPage,
     contactPage,
+    submitContactMessage,
     aboutPage,
-    userPage
+    userPage,
+    contactResponsesPage,
+    updateContactStatus
 } from './index.js';
 import {
     renderLoginPage,
@@ -14,7 +17,7 @@ import {
     logoutUser,
     getAllUsers,
     updateUserById,
-    deleteUserById
+    deleteUserById,
 } from './authController.js';
 import {
     addToCart,
@@ -73,6 +76,8 @@ router.use('/booking', (req, res, next) => {
 router.get('/', homePage);
 router.get('/menu', menuPage);
 router.get('/contact_us', contactPage);
+router.post('/contact', submitContactMessage);
+router.post('/contact_us', submitContactMessage);
 router.get('/about_us', aboutPage);
 router.get('/login', renderLoginPage);
 router.post('/login', loginUser);
@@ -101,5 +106,6 @@ router.get('/cart', renderCartPage);
 // Booking routes (require login or registration to book)
 router.get('/booking', requireLogin, renderBookingPage);
 router.post('/booking', requireLogin, submitBooking);
-
+router.get('/contact/responses', requireRole('admin', 'staff'), contactResponsesPage);
+router.post('/contact/responses/:id/status', requireRole('admin', 'staff'), updateContactStatus);
 export default router;
