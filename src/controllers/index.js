@@ -53,12 +53,6 @@ export const loginPage = (req, res) => {
     });
 };  
 
-export const registerPage = (req, res) => {
-    res.render('register', {
-        title: 'Register'
-    });
-};  
-
 export const userPage = (req, res) => {
     res.render('users', {
         title: 'Users'

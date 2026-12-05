@@ -4,7 +4,6 @@ import {
     menuPage,
     contactPage,
     aboutPage,
-    registerPage,
     userPage
 } from './index.js';
 import {
