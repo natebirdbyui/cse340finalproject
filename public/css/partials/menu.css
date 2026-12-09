@@ -279,3 +279,31 @@
 .cart-pulse {
     animation: cartPulse 0.3s ease;
 }
+
+@media (max-width: 768px) {
+    .menu-layout {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .menu-items {
+        width: 100%;
+        padding: 0 12px;
+        order: 1;
+    }
+
+    .cart-sidebar {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: none;
+        position: static;
+        border-right: none;
+        border-top: 2px solid #ddd;
+        order: 2;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+}
