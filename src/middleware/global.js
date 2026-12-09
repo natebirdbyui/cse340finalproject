@@ -83,10 +83,6 @@ const addLocalVariables = (req, res, next) => {
     const displayName = activeUser?.full_name || activeUser?.name || '';
     res.locals.greeting = `<p>${getCurrentGreeting(displayName)}</p>`;
 
-    // Randomly assign a theme class to the body
-    const themes = ['blue-theme', 'green-theme', 'red-theme'];
-    const randomTheme = themes[Math.floor(Math.random() * themes.length)];
-    res.locals.bodyClass = randomTheme;
 
     setHeadAssetsFunctionality(res);
 

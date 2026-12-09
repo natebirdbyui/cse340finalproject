@@ -20,7 +20,7 @@ import {
     deleteUserById,
 } from './authController.js';
 import {
-addToCart,
+    addToCart,
     updateCartItem,
     removeCartItem,
     updateGuestCount,

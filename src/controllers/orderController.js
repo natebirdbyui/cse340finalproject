@@ -1,6 +1,6 @@
 import { getMenuItemById } from '../models/menuModel.js';
 import { 
-createBooking,
+    createBooking,
     getBookedEventDates,
     isDateBooked,
     getAllBookings,
