@@ -1,4 +1,5 @@
 import { getAllMenuItems, getMenuItemsByCategory } from '../models/menuModel.js';
+import { getBookingsByUserId } from '../models/bookingModel.js';
 import db from '../models/db.js'; 
 /**
  * Controller for rendering the home page
@@ -54,10 +55,23 @@ export const loginPage = (req, res) => {
     });
 };  
 
-export const userPage = (req, res) => {
-    res.render('users', {
-        title: 'Users'
-    });
+export const myAccountPage = async (req, res, next) => {
+    try {
+        const userId =
+            req.session?.user?.user_id ||
+            res.locals?.currentUser?.user_id ||
+            req.session?.userId ||
+            null;
+
+        const bookings = userId ? await getBookingsByUserId(userId) : [];
+
+        return res.render('my_account', {
+            title: 'My Account',
+            bookings
+        });
+    } catch (err) {
+        next(err);
+    }
 };
 
 export const contactResponsesPage = async (req, res, next) => {

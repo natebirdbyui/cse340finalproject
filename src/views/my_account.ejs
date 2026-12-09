@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="account-page">
+    <section class="account-profile">
+        <h2>My Account</h2>
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+            <p><strong>Name:</strong> <%= currentUser.first_name || '' %> <%= currentUser.last_name || '' %></p>
+            <p><strong>Email:</strong> <%= currentUser.email %></p>
+        <% } %>
+    </section>
+
+    <section class="account-bookings">
+        <div class="section-header">
+            <h3>My Bookings &amp; Orders</h3>
+            <a href="/booking" class="btn-primary">New Booking</a>
+        </div>
+
+        <% if (!bookings || bookings.length === 0) { %>
+            <p>You don't have any past or upcoming catering bookings yet.</p>
+            <a href="/menu">Explore the Menu</a>
+        <% } else { %>
+            <div class="bookings-list">
+                <% bookings.forEach((booking) => { %>
+                    <article class="booking-card">
+                        <header class="booking-card-header">
+                            <div>
+                                <h4>Booking #<%= booking.booking_id %></h4>
+                                <p>
+                                    <strong>Event Date:</strong> <%= booking.event_date %> &bull;
+                                    <strong>Guests:</strong> <%= booking.guest_count %>
+                                </p>
+                            </div>
+                            <span class="status-badge status-<%= String(booking.status || 'confirmed').toLowerCase() %>">
+                                <%= booking.status %>
+                            </span>
+                        </header>
+
+                        <% if (booking.notes) { %>
+                            <p class="booking-notes"><strong>Details:</strong> <%= booking.notes %></p>
+                        <% } %>
+
+                        <% if (Array.isArray(booking.items) && booking.items.length > 0) { %>
+                            <table class="booking-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Menu Item</th>
+                                        <th>Trays</th>
+                                        <th>Servings/Tray</th>
+                                        <th>Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% booking.items.forEach((item) => { %>
+                                        <% const lineTotal = Number(item.trays) * Number(item.servings_per_tray) * Number(item.price_per_serving); %>
+                                        <tr>
+                                            <td><%= item.name || `Item #${item.menu_item_id}` %></td>
+                                            <td><%= item.trays %></td>
+                                            <td><%= item.servings_per_tray %></td>
+                                            <td>$<%= lineTotal.toFixed(2) %></td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        <% } %>
+
+                        <footer class="booking-card-totals">
+                            <span>Subtotal: $<%= Number(booking.subtotal).toFixed(2) %></span>
+                            <span>Tax (6%): $<%= Number(booking.tax).toFixed(2) %></span>
+                            <strong>Total: $<%= Number(booking.total_amount).toFixed(2) %></strong>
+                        </footer>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

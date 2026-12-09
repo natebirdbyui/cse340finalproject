@@ -5,7 +5,7 @@ import {
     contactPage,
     submitContactMessage,
     aboutPage,
-    userPage,
+    myAccountPage,
     contactResponsesPage,
     updateContactStatus
 } from './index.js';
@@ -20,7 +20,7 @@ import {
     deleteUserById,
 } from './authController.js';
 import {
-    addToCart,
+addToCart,
     updateCartItem,
     removeCartItem,
     updateGuestCount,
@@ -28,7 +28,9 @@ import {
     getBookedDatesJson,
     renderCartPage,
     renderBookingPage,
-    submitBooking
+    submitBooking,
+    getAllBookingsPage,
+    updateBookingStatus
 } from './orderController.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 
@@ -86,9 +88,11 @@ router.get('/register', renderRegisterPage);
 router.post('/register', registerUser);
 
 // Protected account & staff/admin directory routes
-router.get('/users', requireLogin, userPage);
+router.get('/my_account', requireLogin, myAccountPage);
 router.get('/register/list', requireRole('admin', 'staff'), getAllUsers);
-// router.get('/contact/responses', requireRole('admin', 'staff'), getContactResponses); // uncomment once imported
+//Staff and Admin able to review Bookings
+router.get('/bookings/list', requireRole('admin', 'staff'), getAllBookingsPage);
+router.post('/bookings/:id/status', requireRole('admin', 'staff'), updateBookingStatus);
 
 // Admin-only account management routes
 router.post('/users/:id/role', requireRole('admin'), updateUserById);

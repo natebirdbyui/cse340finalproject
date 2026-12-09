@@ -106,3 +106,132 @@ export async function isDateBooked(eventDate) {
     );
     return rows.length > 0;
 }
+
+export async function getBookingsByUserId(userId) {
+    const { rows } = await db.query(
+        `SELECT
+            b.booking_id,
+            b.customer_name,
+            b.customer_email,
+            b.customer_phone,
+            TO_CHAR(b.event_date, 'YYYY-MM-DD') AS event_date,
+            b.guest_count,
+            b.notes,
+            b.status,
+            b.total_amount,
+            b.created_at,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'menu_item_id', bi.menu_item_id,
+                        'name', m.name,
+                        'trays', bi.trays,
+                        'servings_per_tray', bi.servings_per_tray,
+                        'price_per_serving', bi.price_per_serving
+                    )
+                    ORDER BY bi.menu_item_id
+                ) FILTER (WHERE bi.menu_item_id IS NOT NULL),
+                '[]'::json
+            ) AS items
+        FROM cse340finalproject.booking b
+        LEFT JOIN cse340finalproject.booking_item bi
+            ON bi.booking_id = b.booking_id
+        LEFT JOIN cse340finalproject.menu_item m
+            ON m.menu_item_id = bi.menu_item_id
+        WHERE b.user_id = $1
+        GROUP BY b.booking_id
+        ORDER BY b.created_at DESC`,
+        [userId]
+    );
+
+    return rows.map((row) => {
+        const items = Array.isArray(row.items) ? row.items : [];
+        const subtotal = items.reduce(
+            (sum, item) =>
+                sum +
+                Number(item.trays) *
+                    Number(item.servings_per_tray) *
+                    Number(item.price_per_serving),
+            0
+        );
+        const totalAmount = Number(row.total_amount);
+        const tax = Number(Math.max(0, totalAmount - subtotal).toFixed(2));
+
+        return {
+            ...row,
+            subtotal: Number(subtotal.toFixed(2)),
+            tax,
+            total_amount: totalAmount,
+            items
+        };
+    });
+}
+
+export async function getAllBookings() {
+    const { rows } = await db.query(
+        `SELECT
+            b.booking_id,
+            b.user_id,
+            b.customer_name,
+            b.customer_email,
+            b.customer_phone,
+            TO_CHAR(b.event_date, 'YYYY-MM-DD') AS event_date,
+            b.guest_count,
+            b.notes,
+            b.status,
+            b.total_amount,
+            b.created_at,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'menu_item_id', bi.menu_item_id,
+                        'name', m.name,
+                        'trays', bi.trays,
+                        'servings_per_tray', bi.servings_per_tray,
+                        'price_per_serving', bi.price_per_serving
+                    )
+                    ORDER BY bi.menu_item_id
+                ) FILTER (WHERE bi.menu_item_id IS NOT NULL),
+                '[]'::json
+            ) AS items
+        FROM cse340finalproject.booking b
+        LEFT JOIN cse340finalproject.booking_item bi
+            ON bi.booking_id = b.booking_id
+        LEFT JOIN cse340finalproject.menu_item m
+            ON m.menu_item_id = bi.menu_item_id
+        GROUP BY b.booking_id
+        ORDER BY b.event_date ASC, b.created_at DESC`
+    );
+
+    return rows.map((row) => {
+        const items = Array.isArray(row.items) ? row.items : [];
+        const subtotal = items.reduce(
+            (sum, item) =>
+                sum +
+                Number(item.trays) *
+                    Number(item.servings_per_tray) *
+                    Number(item.price_per_serving),
+            0
+        );
+        const totalAmount = Number(row.total_amount);
+        const tax = Number(Math.max(0, totalAmount - subtotal).toFixed(2));
+
+        return {
+            ...row,
+            subtotal: Number(subtotal.toFixed(2)),
+            tax,
+            total_amount: totalAmount,
+            items
+        };
+    });
+}
+
+export async function updateBookingStatusById(bookingId, status) {
+    const { rowCount } = await db.query(
+        `UPDATE cse340finalproject.booking
+         SET status = $1
+         WHERE booking_id = $2`,
+        [status, bookingId]
+    );
+    return rowCount > 0;
+}

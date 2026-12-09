@@ -1,0 +1,128 @@
+.flash-messages {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(420px, calc(100vw - 2.5rem));
+  pointer-events: none;
+}
+
+.flash {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem 1.1rem;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-left: 5px solid #6b7280;
+  animation: flashSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.flash.dismissing {
+  animation: flashSlideOut 0.22s ease forwards;
+}
+
+.flash-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.flash-content {
+  min-width: 0;
+}
+
+.flash-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.15rem;
+}
+
+.flash-text {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.flash-close {
+  background: transparent;
+  border: none;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.flash-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
+}
+
+.flash.success { border-left-color: #16a34a; }
+.flash.success .flash-badge { background: #dcfce7; color: #166534; }
+.flash.success .flash-progress { background: #16a34a; }
+
+.flash.error { border-left-color: #dc2626; }
+.flash.error .flash-badge { background: #fee2e2; color: #991b1b; }
+
+.flash.warning { border-left-color: #d97706; }
+.flash.warning .flash-badge { background: #fef3c7; color: #92400e; }
+.flash.warning .flash-progress { background: #d97706; }
+
+.flash.info { border-left-color: #2563eb; }
+.flash.info .flash-badge { background: #dbeafe; color: #1e40af; }
+.flash.info .flash-progress { background: #2563eb; }
+
+.flash-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  animation: flashTimer 5s linear forwards;
+}
+
+.flash:hover .flash-progress {
+  animation-play-state: paused;
+}
+
+@keyframes flashSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes flashSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+}
+
+@keyframes flashTimer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

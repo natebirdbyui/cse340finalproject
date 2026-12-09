@@ -1,5 +1,11 @@
 import { getMenuItemById } from '../models/menuModel.js';
-import { createBooking, getBookedEventDates, isDateBooked } from '../models/bookingModel.js';
+import { 
+createBooking,
+    getBookedEventDates,
+    isDateBooked,
+    getAllBookings,
+    updateBookingStatusById
+} from '../models/bookingModel.js';
 
 const TAX_RATE = 0.06;
 
@@ -260,6 +266,42 @@ export const getBookedDatesJson = async (req, res, next) => {
         }));
 
         return res.json({ ok: true, events });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getAllBookingsPage = async (req, res, next) => {
+    try {
+        const bookings = await getAllBookings();
+        return res.render('all_bookings', {
+            title: 'All Bookings',
+            bookings
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const updateBookingStatus = async (req, res, next) => {
+    try {
+        const bookingId = Number.parseInt(req.params.id, 10);
+        const status = String(req.body.status || '').trim().toLowerCase();
+        const allowedStatuses = ['confirmed', 'completed', 'cancelled'];
+
+        if (!Number.isInteger(bookingId) || !allowedStatuses.includes(status)) {
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'Invalid booking status.');
+            }
+            return res.redirect('/bookings/list');
+        }
+
+        await updateBookingStatusById(bookingId, status);
+
+        if (typeof req.flash === 'function') {
+            req.flash('success', `Booking #${bookingId} marked as ${status}.`);
+        }
+        return res.redirect('/bookings/list');
     } catch (err) {
         next(err);
     }

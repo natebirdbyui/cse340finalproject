@@ -22,11 +22,13 @@
 
                 <% if (loggedIn) { %>
                     <li><a href="/cart">Cart</a></li>
-                    <li><a href="/users">My Account</a></li>
+                    <li><a href="/my_account">My Account</a></li>
 
                     <% if (isStaffOrAdmin) { %>
                         <li><a href="/register/list">All Users</a></li>
+                        <li><a href="/bookings/list">All Bookings</a></li>
                         <li><a href="/contact/responses">Contact Responses</a></li>
+                        <li><a href="/bookings/list">All Bookings</a></li>
                     <% } %>
 
                     <li class="nav-logout">
@@ -48,13 +50,35 @@
     <%
         const messages = typeof flash === 'function' ? flash() : {};
         const hasMessages = Object.values(messages).some(arr => Array.isArray(arr) && arr.length > 0);
+        const badgeLabels = {
+            success: 'Success',
+            error: 'Error',
+            warning: 'Heads Up',
+            info: 'Info'
+        };
     %>
     <% if (hasMessages) { %>
-        <div class="flash-messages">
+        <div class="flash-messages" aria-live="polite">
             <% Object.keys(messages).forEach(type => { %>
                 <% messages[type].forEach(message => { %>
-                    <div class="flash <%= type %>">
-                        <%= message %>
+                    <% const isObj = message && typeof message === 'object'; %>
+                    <div class="flash <%= type %>" role="alert">
+                        <span class="flash-badge"><%= badgeLabels[type] || type %></span>
+                        <div class="flash-content">
+                            <% if (isObj && message.title) { %>
+                                <div class="flash-title"><%= message.title %></div>
+                            <% } %>
+                            <div class="flash-text"><%= isObj ? message.text : message %></div>
+                        </div>
+                        <button
+                            type="button"
+                            class="flash-close"
+                            onclick="this.closest('.flash').remove()"
+                            aria-label="Dismiss message"
+                        >&times;</button>
+                        <% if (type !== 'error') { %>
+                            <div class="flash-progress" aria-hidden="true"></div>
+                        <% } %>
                     </div>
                 <% }); %>
             <% }); %>
