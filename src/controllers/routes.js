@@ -30,7 +30,8 @@ addToCart,
     renderBookingPage,
     submitBooking,
     getAllBookingsPage,
-    updateBookingStatus
+    updateBookingStatus,
+    cancelMyBooking,
 } from './orderController.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 
@@ -110,6 +111,7 @@ router.get('/cart', renderCartPage);
 // Booking routes (require login or registration to book)
 router.get('/booking', requireLogin, renderBookingPage);
 router.post('/booking', requireLogin, submitBooking);
+router.post('/booking/:id/cancel', requireLogin, cancelMyBooking);
 router.get('/contact/responses', requireRole('admin', 'staff'), contactResponsesPage);
 router.post('/contact/responses/:id/status', requireRole('admin', 'staff'), updateContactStatus);
 export default router;

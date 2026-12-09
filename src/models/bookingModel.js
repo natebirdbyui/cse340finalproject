@@ -235,3 +235,15 @@ export async function updateBookingStatusById(bookingId, status) {
     );
     return rowCount > 0;
 }
+
+export async function cancelBookingForUser(bookingId, userId) {
+    const { rowCount } = await db.query(
+        `UPDATE cse340finalproject.booking
+         SET status = 'cancelled'
+         WHERE booking_id = $1
+           AND user_id = $2
+           AND status = 'confirmed'`,
+        [bookingId, userId]
+    );
+    return rowCount > 0;
+}

@@ -22,6 +22,7 @@
         <% } else { %>
             <div class="bookings-list">
                 <% bookings.forEach((booking) => { %>
+                    <% const statusLower = String(booking.status || 'confirmed').toLowerCase(); %>
                     <article class="booking-card">
                         <header class="booking-card-header">
                             <div>
@@ -31,9 +32,23 @@
                                     <strong>Guests:</strong> <%= booking.guest_count %>
                                 </p>
                             </div>
-                            <span class="status-badge status-<%= String(booking.status || 'confirmed').toLowerCase() %>">
-                                <%= booking.status %>
-                            </span>
+
+                            <div class="booking-card-actions">
+                                <span class="status-badge status-<%= statusLower %>">
+                                    <%= booking.status %>
+                                </span>
+
+                                <% if (statusLower === 'confirmed') { %>
+                                    <form
+                                        action="/my_account/bookings/<%= booking.booking_id %>/cancel"
+                                        method="POST"
+                                        class="cancel-booking-form"
+                                        onsubmit="return confirm('Are you sure you want to cancel Booking #<%= booking.booking_id %>?');"
+                                    >
+                                        <button type="submit" class="btn-cancel-booking">Cancel Booking</button>
+                                    </form>
+                                <% } %>
+                            </div>
                         </header>
 
                         <% if (booking.notes) { %>

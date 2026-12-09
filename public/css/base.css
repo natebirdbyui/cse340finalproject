@@ -12,6 +12,7 @@
 @import "./partials/about-us.css";
 @import "./partials/flash.css";
 @import "./partials/all-bookings.css";
+@import "./partials/my-account.css";
 
 body {
     background-color: #e5e5e5;

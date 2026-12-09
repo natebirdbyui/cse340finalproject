@@ -4,7 +4,8 @@ createBooking,
     getBookedEventDates,
     isDateBooked,
     getAllBookings,
-    updateBookingStatusById
+    updateBookingStatusById,
+    cancelBookingForUser
 } from '../models/bookingModel.js';
 
 const TAX_RATE = 0.06;
@@ -302,6 +303,41 @@ export const updateBookingStatus = async (req, res, next) => {
             req.flash('success', `Booking #${bookingId} marked as ${status}.`);
         }
         return res.redirect('/bookings/list');
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const cancelMyBooking = async (req, res, next) => {
+    try {
+        const bookingId = Number.parseInt(req.params.id, 10);
+        const userId =
+            req.session?.user?.user_id ||
+            res.locals?.currentUser?.user_id ||
+            req.session?.userId ||
+            null;
+
+        if (!userId || !Number.isInteger(bookingId)) {
+            if (typeof req.flash === 'function') {
+                req.flash('error', 'Invalid booking cancellation request.');
+            }
+            return res.redirect('/my_account');
+        }
+
+        const cancelled = await cancelBookingForUser(bookingId, userId);
+
+        if (typeof req.flash === 'function') {
+            if (cancelled) {
+                req.flash('success', {
+                    title: 'Booking Cancelled',
+                    text: `Booking #${bookingId} has been cancelled and the date is now open.`
+                });
+            } else {
+                req.flash('warning', 'This booking could not be cancelled (it may already be cancelled or completed).');
+            }
+        }
+
+        return res.redirect('/my_account');
     } catch (err) {
         next(err);
     }
